@@ -136,7 +136,15 @@ CATEGORIAS = {
     "Impuestos (AGIP / Patentes / ABL)": [
         "impuesto", "impuestos", "agip", "patente", "patentes", "abl", "tributo",
         "tasas", "tax", "boleta", "pagar", "comprobante plan pago vencido",
-        "ingresos brutos", "moratoria", "deuda"
+        "ingresos brutos", "moratoria", "deuda",
+        # Agregadas en noviembre 2026. OJO: son FRASES, no la palabra "pago"
+        # suelta. "pago" a secas es un METODO, no un tema: aparece en cualquier
+        # tramite ("forma de pago", "pago presencial") y hasta en nombres de
+        # plataforma ("mercado pago"). Como Impuestos tiene prioridad 9,
+        # agregarla le robaba ~6.900 mensajes a Tramites, Turnos y DNI, que
+        # tienen prioridad mas baja. Con frases, el ratio de mensajes
+        # recuperados de 'Otros' contra robados pasa de 3:1 a 36:1.
+        "plan pago", "planes pago", "facilidades pago", "comprobante pago"
     ],
     "Telepase": [
         "telepase", "telepas", "tele pase", "peaje", "pase electronico",
@@ -146,24 +154,64 @@ CATEGORIAS = {
         "dni", "documento", "partida", "partidas", "certificado nacimiento",
         "certif nac", "pasaporte", "casamiento", "matrimonio", "acta nacimiento"
     ],
+    # ── Higiene Urbana ───────────────────────────────────────────────────────
+    # Separada de 'Tramites y Reclamos' en noviembre 2026.
+    #
+    # POR QUE: 'Tramites y Reclamos' tenia 65 palabras clave, mas del doble que
+    # cualquier otra, y funcionaba como un segundo cajon de sastre. Adentro
+    # convivian cosas sin relacion: escombros, castracion, vtv, empleo,
+    # antecedentes penales, poda. Era el #2 del ranking sin que se supiera de
+    # que estaba hecho.
+    #
+    # Este grupo —residuos, poda, limpieza, recoleccion— es mantenimiento de la
+    # ciudad, no un tramite. Se separa solo.
+    #
+    # PRIORIDAD: va ANTES de 'Tramites y Reclamos' a proposito. Sus palabras
+    # son especificas ("escombros", "poda") y las de Tramites genericas
+    # ("tramite", "solicitud", "reclamo"), asi que si fuera al reves Tramites
+    # se llevaria casi todo.
+    #
+    # OJO CON LA SERIE HISTORICA: los informes anteriores a este cambio tienen
+    # estos mensajes dentro de 'Tramites y Reclamos'. Al rehacer un periodo ya
+    # entregado, Tramites va a dar MAS BAJO que antes. No es un error.
+    "Higiene Urbana": [
+        "escombros", "escombro", "retiro escombros", "retiro escombro",
+        "basura", "residuos", "residuos voluminosos",
+        # "voluminoso" en singular cubre tambien "voluminosos". La lista
+        # original solo tenia el plural y perdia ~2.700 mensajes por mes.
+        "voluminoso",
+        "poda", "recoleccion", "recoleccion programada", "retiro programado",
+        "contenedor", "vereda", "higiene urbana", "limpieza",
+        "desratizacion", "ruidos molestos",
+        # Retiro de muebles y voluminosos, que caian en Otros
+        "retiro mueble", "colchon", "chatarra"
+    ],
+
     "Trámites y Reclamos": [
         "tramite", "tramites", "tramit", "tram", "gestión", "gestiones",
         "tramitacion", "tramitando", "tad", "ciudadania portena", "cuidadania portena",
-        "ciudadania", "rendir recibo", "escombros", "certificado domicilio",
-        "vtv", "denuncia vial", "retiro escombros", "consultar detalles inspeccion local",
+        "ciudadania", "rendir recibo", "certificado domicilio",
+        "vtv", "denuncia vial", "consultar detalles inspeccion local",
         "consultar solicitud", "denuncia", "habitacional",
-        "hacer reclamo cierre pista practica manejo", "reclamo", "basura", "auto",
+        "hacer reclamo cierre pista practica manejo", "reclamo", "auto",
         "castracion", "sube", "subsidio habitacional", "vehiculo",
-        "verificacion policial", "poda", "recoleccion programada", "cambio domicilio",
-        "ruidos molestos", "cud", "defensa consumidor", "voluminosos", "trabajo",
-        "residuos", "escombro", "bui", "vereda", "contenedor", "recoleccion",
-        "solicitud", "retiro escombro", "acarreo", "residuos voluminosos", "moto",
-        "constancia domicilio", "discapacidad", "mascotas", "higiene urbana",
-        "limpieza", "reportar error", "ivc", "empleo", "manipulacion alimentos",
-        "declaracion jurada", "docente", "desratizacion", "antecedentes penales",
-        "retiro programado", "grua"
+        "verificacion policial", "cambio domicilio",
+        "cud", "defensa consumidor", "trabajo",
+        "bui", "solicitud", "acarreo", "moto",
+        "constancia domicilio", "discapacidad", "mascotas",
+        "reportar error", "ivc", "empleo", "manipulacion alimentos",
+        "declaracion jurada", "docente", "antecedentes penales",
+        "grua"
     ],
+    # Ampliada en noviembre 2026. Tenia 9 palabras clave y ninguna cubria la
+    # agenda cultural real de la Ciudad: faltaban filarmonica, museos, Teatro
+    # Colon, Lenguas en Barrios, colonias. Estaba subcontada 3 veces (22.150
+    # medidos vs ~64.000 reales en jul-nov 2026) y salia ultima del ranking,
+    # dando la impresion de que la oferta cultural no le interesa a nadie.
     "Turismo + Cultura + Deporte": [
+        "filarmonica", "orquesta", "museo", "teatro colon",
+        "lengua barrios", "lenguas barrios", "colonia verano",
+        "usina arte", "planetario",
         "turismo ciudad", "recorrer bam", "deportes", "natacion", "pileta",
         "polideportivo", "deporte", "turismo", "eventos"
     ],
@@ -188,6 +236,7 @@ ORDEN_PRIORIDAD = [
     "Turismo + Cultura + Deporte",
     "Interacción Humana (Chatear)",
     "Turnos (Generales)",
+    "Higiene Urbana",
     "Trámites y Reclamos",
 ]
 
@@ -585,7 +634,7 @@ def _fmt_miles(n):
     return "{:,}".format(int(n)).replace(",", ".")
 
 
-def construir_ranking_texto(resultado_categorias, conteo_exacto=None):
+def construir_ranking_texto(resultado_categorias, conteo_exacto=None, top_n=None):
     """
     Arma el texto del ranking que va en la celda 'Temas mas consultados'.
 
@@ -602,9 +651,13 @@ def construir_ranking_texto(resultado_categorias, conteo_exacto=None):
     "Contenidos mas consultados" trae SESIONES, y esta trae MENSAJES. Sin la
     aclaracion los dos rankings parecen medir lo mismo.
     """
+    # top_n permite pedir un ranking mas largo para un informe puntual
+    # (ej. --top 15). Sin pasarlo usa TOP_N_RANKING, que es lo del tablero.
+    n = top_n if top_n else TOP_N_RANKING
+
     df_rank = resultado_categorias[
         ~resultado_categorias['Tema Último Mes'].isin(CATEGORIAS_EXCLUIR_DEL_RANKING)
-    ].head(TOP_N_RANKING).reset_index(drop=True)
+    ].head(n).reset_index(drop=True)
 
     lineas = []
     for i, cat in enumerate(df_rank['Tema Último Mes']):
