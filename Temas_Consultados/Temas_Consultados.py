@@ -136,15 +136,7 @@ CATEGORIAS = {
     "Impuestos (AGIP / Patentes / ABL)": [
         "impuesto", "impuestos", "agip", "patente", "patentes", "abl", "tributo",
         "tasas", "tax", "boleta", "pagar", "comprobante plan pago vencido",
-        "ingresos brutos", "moratoria", "deuda",
-        # Agregadas en noviembre 2026. OJO: son FRASES, no la palabra "pago"
-        # suelta. "pago" a secas es un METODO, no un tema: aparece en cualquier
-        # tramite ("forma de pago", "pago presencial") y hasta en nombres de
-        # plataforma ("mercado pago"). Como Impuestos tiene prioridad 9,
-        # agregarla le robaba ~6.900 mensajes a Tramites, Turnos y DNI, que
-        # tienen prioridad mas baja. Con frases, el ratio de mensajes
-        # recuperados de 'Otros' contra robados pasa de 3:1 a 36:1.
-        "plan pago", "planes pago", "facilidades pago", "comprobante pago"
+        "ingresos brutos", "moratoria", "deuda"
     ],
     "Telepase": [
         "telepase", "telepas", "tele pase", "peaje", "pase electronico",
@@ -154,64 +146,24 @@ CATEGORIAS = {
         "dni", "documento", "partida", "partidas", "certificado nacimiento",
         "certif nac", "pasaporte", "casamiento", "matrimonio", "acta nacimiento"
     ],
-    # ── Higiene Urbana ───────────────────────────────────────────────────────
-    # Separada de 'Tramites y Reclamos' en noviembre 2026.
-    #
-    # POR QUE: 'Tramites y Reclamos' tenia 65 palabras clave, mas del doble que
-    # cualquier otra, y funcionaba como un segundo cajon de sastre. Adentro
-    # convivian cosas sin relacion: escombros, castracion, vtv, empleo,
-    # antecedentes penales, poda. Era el #2 del ranking sin que se supiera de
-    # que estaba hecho.
-    #
-    # Este grupo —residuos, poda, limpieza, recoleccion— es mantenimiento de la
-    # ciudad, no un tramite. Se separa solo.
-    #
-    # PRIORIDAD: va ANTES de 'Tramites y Reclamos' a proposito. Sus palabras
-    # son especificas ("escombros", "poda") y las de Tramites genericas
-    # ("tramite", "solicitud", "reclamo"), asi que si fuera al reves Tramites
-    # se llevaria casi todo.
-    #
-    # OJO CON LA SERIE HISTORICA: los informes anteriores a este cambio tienen
-    # estos mensajes dentro de 'Tramites y Reclamos'. Al rehacer un periodo ya
-    # entregado, Tramites va a dar MAS BAJO que antes. No es un error.
-    "Higiene Urbana": [
-        "escombros", "escombro", "retiro escombros", "retiro escombro",
-        "basura", "residuos", "residuos voluminosos",
-        # "voluminoso" en singular cubre tambien "voluminosos". La lista
-        # original solo tenia el plural y perdia ~2.700 mensajes por mes.
-        "voluminoso",
-        "poda", "recoleccion", "recoleccion programada", "retiro programado",
-        "contenedor", "vereda", "higiene urbana", "limpieza",
-        "desratizacion", "ruidos molestos",
-        # Retiro de muebles y voluminosos, que caian en Otros
-        "retiro mueble", "colchon", "chatarra"
-    ],
-
     "Trámites y Reclamos": [
         "tramite", "tramites", "tramit", "tram", "gestión", "gestiones",
         "tramitacion", "tramitando", "tad", "ciudadania portena", "cuidadania portena",
-        "ciudadania", "rendir recibo", "certificado domicilio",
-        "vtv", "denuncia vial", "consultar detalles inspeccion local",
+        "ciudadania", "rendir recibo", "escombros", "certificado domicilio",
+        "vtv", "denuncia vial", "retiro escombros", "consultar detalles inspeccion local",
         "consultar solicitud", "denuncia", "habitacional",
-        "hacer reclamo cierre pista practica manejo", "reclamo", "auto",
+        "hacer reclamo cierre pista practica manejo", "reclamo", "basura", "auto",
         "castracion", "sube", "subsidio habitacional", "vehiculo",
-        "verificacion policial", "cambio domicilio",
-        "cud", "defensa consumidor", "trabajo",
-        "bui", "solicitud", "acarreo", "moto",
-        "constancia domicilio", "discapacidad", "mascotas",
-        "reportar error", "ivc", "empleo", "manipulacion alimentos",
-        "declaracion jurada", "docente", "antecedentes penales",
-        "grua"
+        "verificacion policial", "poda", "recoleccion programada", "cambio domicilio",
+        "ruidos molestos", "cud", "defensa consumidor", "voluminosos", "trabajo",
+        "residuos", "escombro", "bui", "vereda", "contenedor", "recoleccion",
+        "solicitud", "retiro escombro", "acarreo", "residuos voluminosos", "moto",
+        "constancia domicilio", "discapacidad", "mascotas", "higiene urbana",
+        "limpieza", "reportar error", "ivc", "empleo", "manipulacion alimentos",
+        "declaracion jurada", "docente", "desratizacion", "antecedentes penales",
+        "retiro programado", "grua"
     ],
-    # Ampliada en noviembre 2026. Tenia 9 palabras clave y ninguna cubria la
-    # agenda cultural real de la Ciudad: faltaban filarmonica, museos, Teatro
-    # Colon, Lenguas en Barrios, colonias. Estaba subcontada 3 veces (22.150
-    # medidos vs ~64.000 reales en jul-nov 2026) y salia ultima del ranking,
-    # dando la impresion de que la oferta cultural no le interesa a nadie.
     "Turismo + Cultura + Deporte": [
-        "filarmonica", "orquesta", "museo", "teatro colon",
-        "lengua barrios", "lenguas barrios", "colonia verano",
-        "usina arte", "planetario",
         "turismo ciudad", "recorrer bam", "deportes", "natacion", "pileta",
         "polideportivo", "deporte", "turismo", "eventos"
     ],
@@ -236,7 +188,6 @@ ORDEN_PRIORIDAD = [
     "Turismo + Cultura + Deporte",
     "Interacción Humana (Chatear)",
     "Turnos (Generales)",
-    "Higiene Urbana",
     "Trámites y Reclamos",
 ]
 
@@ -279,6 +230,105 @@ ENCABEZADO_UNIDAD_RANKING = "Q de mensajes"
 PALABRAS_AMBIGUAS = {
     "Interacción Humana (Chatear)": ["ayuda"],
 }
+
+# ============================================================================
+# CLASIFICACION AMPLIADA (opt-in)
+# ============================================================================
+# Revision de noviembre 2026. Corrige tres problemas medidos sobre jul-nov:
+#
+# 1) 'Tramites y Reclamos' tenia 65 palabras clave, mas del doble que
+#    cualquier otra, y era un segundo cajon de sastre: adentro convivian
+#    escombros, castracion, vtv, empleo, antecedentes penales y poda. Se
+#    separa el grupo de mantenimiento urbano en 'Higiene Urbana'.
+#
+# 2) 'Turismo + Cultura + Deporte' estaba SUBCONTADA 3 VECES (22.150 medidos
+#    contra ~64.000 reales). Sus 9 palabras no cubrian nada de la agenda
+#    cultural de la Ciudad: faltaban filarmonica, museos, Teatro Colon,
+#    Lenguas en Barrios, colonias. Esos mensajes caian en 'Otros'.
+#    Salia ULTIMA del ranking, sugiriendo que la oferta cultural no interesa.
+#
+# 3) 'Higiene Urbana' perdia ~2.700 mensajes/mes porque la lista solo tenia
+#    "voluminosos" en plural.
+#
+# NO SE APLICA POR DEFECTO. El informe MENSUAL sigue con el esquema de
+# siempre para que la serie quede comparable hacia atras. Se activa con
+# --clasificacion-ampliada, para informes puntuales.
+#
+# Si alguna vez se rehace toda la serie de 2026 con un solo criterio, conviene
+# pasar esto al esquema estandar y borrar el flag.
+
+CATEGORIA_HIGIENE_URBANA = [
+    "escombros", "escombro", "retiro escombros", "retiro escombro",
+    "basura", "residuos", "residuos voluminosos", "voluminoso",
+    "poda", "recoleccion", "recoleccion programada", "retiro programado",
+    "contenedor", "vereda", "higiene urbana", "limpieza",
+    "desratizacion", "ruidos molestos",
+    "retiro mueble", "colchon", "chatarra",
+]
+
+# Palabras que se SACAN de 'Tramites y Reclamos' al activar la ampliada,
+# porque pasan a 'Higiene Urbana'.
+QUITAR_DE_TRAMITES = [
+    "escombros", "escombro", "retiro escombros", "retiro escombro",
+    "basura", "residuos", "residuos voluminosos", "voluminosos",
+    "poda", "recoleccion", "recoleccion programada", "retiro programado",
+    "contenedor", "vereda", "higiene urbana", "limpieza",
+    "desratizacion", "ruidos molestos",
+]
+
+PALABRAS_AMPLIADAS = {
+    "Turismo + Cultura + Deporte": [
+        "filarmonica", "orquesta", "museo", "teatro colon",
+        "lengua barrios", "lenguas barrios", "colonia verano",
+        "usina arte", "planetario",
+    ],
+    # OJO: son FRASES, no la palabra "pago" suelta. "pago" a secas es un
+    # METODO, no un tema: aparece en cualquier tramite ("forma de pago") y
+    # hasta en nombres de plataforma ("mercado pago"). Como Impuestos tiene
+    # prioridad 9, agregarla le robaba ~6.900 mensajes a Tramites, Turnos y
+    # DNI. Con frases el ratio recuperado/robado pasa de 3:1 a 36:1.
+    "Impuestos (AGIP / Patentes / ABL)": [
+        "plan pago", "planes pago", "facilidades pago", "comprobante pago",
+    ],
+}
+
+
+def aplicar_clasificacion_ampliada():
+    """
+    Activa la revision de nov-2026: crea 'Higiene Urbana' y agrega las
+    palabras que faltaban en Turismo e Impuestos.
+
+    Hay que llamarla ANTES de procesar_df(), porque clasificar() lee los
+    diccionarios globales.
+
+    Devuelve un resumen {categoria: cantidad de palabras agregadas} para
+    poder loguearlo.
+    """
+    resumen = {}
+
+    # 1) Crear Higiene Urbana y sacarle esas palabras a Tramites
+    if "Higiene Urbana" not in CATEGORIAS:
+        CATEGORIAS["Higiene Urbana"] = list(CATEGORIA_HIGIENE_URBANA)
+        CATEGORIAS["Trámites y Reclamos"] = [
+            p for p in CATEGORIAS["Trámites y Reclamos"]
+            if p not in QUITAR_DE_TRAMITES
+        ]
+        # Va ANTES de Tramites: sus palabras son especificas ("escombros",
+        # "poda") y las de Tramites genericas ("tramite", "solicitud"), asi
+        # que al reves Tramites se llevaria casi todo.
+        idx = ORDEN_PRIORIDAD.index("Trámites y Reclamos")
+        ORDEN_PRIORIDAD.insert(idx, "Higiene Urbana")
+        resumen["Higiene Urbana"] = len(CATEGORIA_HIGIENE_URBANA)
+
+    # 2) Agregar las palabras que faltaban
+    for cat, palabras in PALABRAS_AMPLIADAS.items():
+        if cat in CATEGORIAS:
+            nuevas = [p for p in palabras if p not in CATEGORIAS[cat]]
+            CATEGORIAS[cat].extend(nuevas)
+            if nuevas:
+                resumen[cat] = len(nuevas)
+
+    return resumen
 
 
 def aplicar_variante_sin_ambiguas():

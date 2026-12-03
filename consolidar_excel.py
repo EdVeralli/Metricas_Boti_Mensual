@@ -184,6 +184,54 @@ MODULOS = {
         'celdas': {
             'D17': 'Availability'
         }
+    },
+    # ── Temas mas consultados (agregado dic-2026) ────────────────────────────
+    # Este modulo es distinto de los demas en DOS cosas:
+    #
+    # 1) NO escribe el template de 17 filas. Su Excel tiene solo A1/B1/A2/B2,
+    #    con el ranking en B2. Por eso lleva 'mapeo': lee B2 y lo escribe en
+    #    D18 del consolidado.
+    #
+    # 2) En output/ conviven los mensuales con los ANUALES y los de ventana
+    #    arbitraria (ranking_temas_consultados_anual_2026.xlsx,
+    #    ranking_temas_consultados_2026-07-01_a_2026-11-30_top15.xlsx...).
+    #    Un patron con comodin agarraria el mas reciente por fecha de
+    #    modificacion, que puede ser un anual. Por eso usa 'patron_periodo':
+    #    se arma con el periodo de config_fechas.txt y matchea un solo archivo.
+    'temas_consultados': {
+        'carpeta': 'Temas_Consultados/output',
+        'patron_periodo': 'ranking_temas_consultados_{periodo}.xlsx',
+        'patron': 'ranking_temas_consultados_*.xlsx',   # fallback
+        'patron_alternativo': None,
+        'celdas': {
+            'B2': 'Temas Consultados'
+        },
+        'mapeo': {
+            'B2': 'D18'
+        }
+    },
+    # ── BAX Sesiones (agregado dic-2026) ─────────────────────────────────────
+    # Igual que Temas: tampoco escribe el template de 17 filas. Su Excel tiene
+    # el total en B1 de la hoja 'Resumen' (que es la activa), asi que lee B1 y
+    # lo escribe en D19.
+    #
+    # IMPORTANTE: este numero es BOTMAKER solamente (Athena,
+    # boti_session_metrics_2 filtrando channel_name LIKE '%BAX - App%').
+    # NO incluye ElevenLabs. En la planilla de la Direccion la casilla BAX se
+    # completa con este valor; en octubre 2026 se cargo por error el de
+    # ElevenLabs (76.300 en vez de 196.978) y paso desapercibido porque la
+    # serie parecia plausible.
+    'bax_sesiones': {
+        'carpeta': 'BAX-sesiones/output',
+        'patron_periodo': 'bax_sesiones_{periodo}.xlsx',
+        'patron': 'bax_sesiones_*.xlsx',   # fallback
+        'patron_alternativo': None,
+        'celdas': {
+            'B1': 'BAX Sesiones'
+        },
+        'mapeo': {
+            'B1': 'D19'
+        }
     }
 }
 
@@ -206,6 +254,17 @@ ESTRUCTURA_DASHBOARD = [
     {'fila': 15, 'indicador': 'CES (Customer Effort Score)', 'detalle': 'Mide la facilidad con la que los usuarios pueden interactuar'},
     {'fila': 16, 'indicador': 'Satisfacción (CSAT)', 'detalle': 'Mide la satisfacción usando una escala de 1 a 5'},
     {'fila': 17, 'indicador': 'Uptime servidor', 'detalle': 'Disponibilidad del servidor (% tiempo activo)'},
+    # Fila 18 agregada en diciembre 2026. Hasta entonces 'Temas mas consultados'
+    # no entraba al consolidado y habia que ir a buscarlo a mano a
+    # Temas_Consultados/output/, lo que se presto a errores (pegar una version
+    # vieja, sin los numeros).
+    # OJO: la UNIDAD es MENSAJES, distinta de la fila 11 que son SESIONES.
+    {'fila': 18, 'indicador': 'Temas más consultados', 'detalle': 'Top 10 de temas por Q de MENSAJES de usuario (no sesiones)'},
+    # Fila 19 agregada en diciembre 2026, por el mismo motivo que la 18: el
+    # dato existia pero habia que buscarlo a mano en BAX-sesiones/output/.
+    # OJO: son las sesiones de BAX en BOTMAKER (via Athena). NO incluye
+    # ElevenLabs, que se mide aparte en el repo Metricas_BAX_Mensual.
+    {'fila': 19, 'indicador': 'BAX - Sesiones Exp Conversacional', 'detalle': 'Q Sesiones del canal webchat BAX - App (Botmaker, sin ElevenLabs)'},
 ]
 
 # ==================== FUNCIONES ====================
@@ -288,27 +347,48 @@ def extraer_metricas():
         # Buscar Excel más reciente
         patron_alt = config.get('patron_alternativo')
         excluir_patron = config.get('excluir_patron')
+
+        # Si el modulo define 'patron_periodo', se arma con el periodo de
+        # config_fechas.txt para matchear UN solo archivo. Sirve cuando en la
+        # carpeta conviven salidas de otros periodos (ej. Temas_Consultados,
+        # que guarda mensuales y anuales juntos).
+        patron = config['patron']
+        if config.get('patron_periodo'):
+            periodo_cfg = leer_config_fechas()
+            if periodo_cfg:
+                patron = config['patron_periodo'].format(periodo=periodo_cfg)
+                print(f"   🎯 Patrón por período: {patron}")
+
         excel_path = buscar_excel_mas_reciente(
-            config['carpeta'], 
-            config['patron'], 
+            config['carpeta'],
+            patron,
             patron_alt,
             excluir_patron
         )
         
         if not excel_path:
             print(f"   ⚠️  No se encontró archivo Excel - marcando como '-'")
+            mapeo_f = config.get('mapeo', {})
             for celda in config['celdas'].keys():
-                metricas[celda] = '-'
+                metricas[mapeo_f.get(celda, celda)] = '-'
             continue
         
         print(f"   ✅ Excel encontrado")
         
         # Leer valores de las celdas
+        #
+        # 'mapeo' permite que la celda de ORIGEN sea distinta de la de DESTINO.
+        # Casi todos los modulos escriben el template de 17 filas y leen de la
+        # misma celda a la que van (D2 -> D2). Temas_Consultados no: guarda el
+        # ranking en B2 y va a D18 del consolidado.
+        mapeo = config.get('mapeo', {})
         for celda, nombre in config['celdas'].items():
-            print(f"   📈 Leyendo {celda} ({nombre})...")
+            destino = mapeo.get(celda, celda)
+            etiqueta = celda if destino == celda else f"{celda} -> {destino}"
+            print(f"   📈 Leyendo {etiqueta} ({nombre})...")
             valor = leer_valor_celda(excel_path, celda)
-            metricas[celda] = valor if valor is not None else '-'
-            print(f"   ✅ {celda} = {metricas[celda]}")
+            metricas[destino] = valor if valor is not None else '-'
+            print(f"   ✅ {destino} = {str(metricas[destino])[:60]}")
         
         # Intentar detectar el período del header
         if not periodo_detectado:
@@ -441,7 +521,7 @@ def crear_dashboard_consolidado(metricas, periodo):
             ws[celda_valor].border = estilos['valor']['border']
             
             # Aplicar formato específico según la celda
-            if celda_valor == 'D11':  # Contenidos Consultados (texto multilínea Top 10)
+            if celda_valor in ('D11', 'D18'):  # Rankings: texto multilínea Top 10
                 ws[celda_valor].alignment = Alignment(wrap_text=True, vertical='top')
             elif celda_valor == 'D13':  # No Entendimiento (porcentaje)
                 ws[celda_valor].number_format = '0.00%'
@@ -483,7 +563,8 @@ def mostrar_resumen(metricas, nombre_archivo):
     metricas_sin_valor = 0
     
     # Lista de todas las celdas de métricas
-    celdas_metricas = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D11', 'D13', 'D14', 'D15', 'D16', 'D17']
+    celdas_metricas = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D11',
+                       'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19']
     
     for celda in celdas_metricas:
         valor = metricas.get(celda, '-')
@@ -502,7 +583,9 @@ def mostrar_resumen(metricas, nombre_archivo):
             'D14': 'Efectividad',
             'D15': 'CES',
             'D16': 'CSAT',
-            'D17': 'Availability'
+            'D17': 'Availability',
+            'D18': 'Temas Consultados',
+            'D19': 'BAX Sesiones'
         }
         
         nombre = nombres.get(celda, celda)

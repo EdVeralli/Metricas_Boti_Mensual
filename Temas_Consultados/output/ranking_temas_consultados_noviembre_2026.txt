@@ -1,0 +1,11 @@
+Q de mensajes
+1-Infracciones y Multas: (151.234)
+2-Trámites y Reclamos: (97.309)
+3-Salud (Médicos/Salud): (91.709)
+4-Turnos (Generales): (91.471)
+5-Movilidad + Estacionamiento: (79.229)
+6-Licencia de Conducir: (65.161)
+7-Impuestos (AGIP / Patentes / ABL): (47.490)
+8-Higiene Urbana: (38.371)
+9-Educación (Inscripciones/Becas): (35.280)
+10-MIBA y Validación: (29.610)

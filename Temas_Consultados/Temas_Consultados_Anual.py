@@ -37,6 +37,7 @@ from Temas_Consultados import (
     construir_ranking_texto,
     generar_excel_ranking,
     aplicar_variante_sin_ambiguas,
+    aplicar_clasificacion_ampliada,
 )
 
 
@@ -87,6 +88,17 @@ def main():
             log("        Ejemplo: python Temas_Consultados_Anual.py --desde 2026-07-01")
             return
 
+    # ── Clasificacion ampliada ───────────────────────────────────────────────
+    # Uso:  python Temas_Consultados_Anual.py --clasificacion-ampliada
+    #
+    # Activa la revision de nov-2026 (ver PALABRAS_AMPLIADAS en
+    # Temas_Consultados.py): crea 'Higiene Urbana' separandola de 'Tramites y
+    # Reclamos', y completa las palabras que faltaban en Turismo e Impuestos.
+    #
+    # NO se aplica por defecto: el informe MENSUAL sigue con el esquema de
+    # siempre para que la serie quede comparable hacia atras.
+    ampliada = '--clasificacion-ampliada' in sys.argv
+
     # ── Incluir Vacunacion ───────────────────────────────────────────────────
     # Uso:  python Temas_Consultados_Anual.py --con-vacunacion
     #
@@ -127,6 +139,15 @@ def main():
     if sin_ayuda:
         log("           >>> VARIANTE: SIN LA PALABRA 'AYUDA' <<<")
     log("=" * 60)
+
+    if ampliada:
+        res = aplicar_clasificacion_ampliada()
+        log("[AMPLIADA] Revision nov-2026 activada:")
+        for cat, n in res.items():
+            log("           {} (+{} palabras clave)".format(cat, n))
+        log("[AMPLIADA] NO comparable con los informes mensuales, que usan")
+        log("           el esquema estandar.")
+        log("")
 
     if sin_ayuda:
         sacadas = aplicar_variante_sin_ambiguas()
@@ -215,6 +236,8 @@ def main():
         sufijo = "anual_{}".format(anio)
     if top_n != TOP_N_RANKING:
         sufijo += "_top{}".format(top_n)
+    if ampliada:
+        sufijo += "_ampliada"
     if con_vacunacion:
         sufijo += "_con_vacunacion"
     if sin_ayuda:
